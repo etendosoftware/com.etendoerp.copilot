@@ -8,6 +8,7 @@ import static com.etendoerp.copilot.util.CopilotConstants.PROP_QUESTION;
 
 import java.io.IOException;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -121,6 +122,17 @@ public class ConversationUtils {
   }
 
   /**
+   * Returns the last activity date of a conversation: the last message date, falling back to
+   * the last update and then the creation date.
+   */
+  private static Date getLastActivity(Conversation conv) {
+    if (conv.getLastMsg() != null) {
+      return conv.getLastMsg();
+    }
+    return conv.getUpdated() != null ? conv.getUpdated() : conv.getCreationDate();
+  }
+
+  /**
    * Converts a list of conversations to a JSON array, including each conversation's
    * external ID and title (if present). Conversations without an external ID are skipped.
    *
@@ -140,6 +152,12 @@ public class ConversationUtils {
         String title = conv.getTitle();
         if (!StringUtils.isEmpty(title)) {
           convJson.put(PROP_TITLE, title);
+        }
+        // Last activity (UTC ISO-8601), so clients can show and sort by it; falls back to the
+        // last update/creation time for conversations that never recorded a last message.
+        Date lastActivity = getLastActivity(conv);
+        if (lastActivity != null) {
+          convJson.put("last_msg", lastActivity.toInstant().toString());
         }
         conversationsJson.put(convJson);
       } catch (JSONException e) {
