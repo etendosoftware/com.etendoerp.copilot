@@ -16,9 +16,9 @@
  */
 package com.etendoerp.copilot.eventhandler;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -83,7 +83,7 @@ public class AssistantToolSyncStatusHandlerTest extends WeldBaseTest {
     @Mock
     private CopilotTool currentTool;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         handler = new AssistantToolSyncStatusHandler(){
@@ -114,7 +114,7 @@ public class AssistantToolSyncStatusHandlerTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedModelProvider != null) {
             mockedModelProvider.close();

@@ -19,6 +19,7 @@ package com.etendoerp.copilot.util;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -38,11 +39,9 @@ import java.util.Properties;
 
 import org.dom4j.Element;
 import org.openbravo.dal.service.Restriction;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -67,11 +66,6 @@ import com.etendoerp.copilot.data.CopilotModel;
  */
 public class CopilotModelUtilsTest2 extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private MockedStatic<OBDal> mockedOBDal;
     private MockedStatic<OBContext> mockedOBContext;
@@ -118,7 +112,7 @@ public class CopilotModelUtilsTest2 extends WeldBaseTest {
     private static final String TEST_MODEL_NAME = "GPT-4";
     private static final String GET_DEFAULT_MODEL = "getDefaultModel";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
 
@@ -182,7 +176,7 @@ public class CopilotModelUtilsTest2 extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedOBDal != null) {
             mockedOBDal.close();
@@ -392,10 +386,8 @@ public class CopilotModelUtilsTest2 extends WeldBaseTest {
         List<CopilotModel> modelList = new ArrayList<>();
         when(mockModelCriteria.list()).thenReturn(modelList);
 
-        expectedException.expect(OBException.class);
-
         // When
-        CopilotModelUtils.getAppModel(mockCopilotApp, TEST_PROVIDER);
+        assertThrows(OBException.class, () -> CopilotModelUtils.getAppModel(mockCopilotApp, TEST_PROVIDER));
     }
 
     /**
@@ -459,10 +451,8 @@ public class CopilotModelUtilsTest2 extends WeldBaseTest {
         // Given
         when(mockCopilotApp.getModel()).thenThrow(new RuntimeException("Database error"));
 
-        expectedException.expect(OBException.class);
-
         // When
-        CopilotModelUtils.getProvider(mockCopilotApp);
+        assertThrows(OBException.class, () -> CopilotModelUtils.getProvider(mockCopilotApp));
     }
 
     /**
@@ -473,9 +463,7 @@ public class CopilotModelUtilsTest2 extends WeldBaseTest {
         // Given
         when(mockCopilotApp.getModel()).thenThrow(new RuntimeException("Database error"));
 
-        expectedException.expect(OBException.class);
-
         // When
-        CopilotModelUtils.getAppModel(mockCopilotApp);
+        assertThrows(OBException.class, () -> CopilotModelUtils.getAppModel(mockCopilotApp));
     }
 }

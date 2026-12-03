@@ -31,9 +31,9 @@ import java.util.Properties;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.weld.test.WeldBaseTest;
@@ -64,7 +64,7 @@ public class GetMCPConfigurationTest extends WeldBaseTest {
   private MockedStatic<OBPropertiesProvider> mockedOBPropertiesProvider;
   private MockedStatic<OBMessageUtils> mockedOBMessageUtils;
 
-  @Before
+  @BeforeEach
   @Override
   public void setUp() {
     mocks = MockitoAnnotations.openMocks(this);
@@ -97,7 +97,7 @@ public class GetMCPConfigurationTest extends WeldBaseTest {
     org.mockito.Mockito.when(mockProv.getOpenbravoProperties()).thenReturn(p);
   }
 
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mockedCopilotUtils != null) mockedCopilotUtils.close();
     if (mockedOBPropertiesProvider != null) mockedOBPropertiesProvider.close();

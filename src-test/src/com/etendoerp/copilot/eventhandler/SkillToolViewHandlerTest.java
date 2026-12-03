@@ -16,11 +16,9 @@
  */
 package com.etendoerp.copilot.eventhandler;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -44,6 +42,9 @@ import org.openbravo.model.ad.system.Language;
 
 import java.lang.reflect.Method;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -54,11 +55,6 @@ import static org.mockito.Mockito.when;
  */
 public class SkillToolViewHandlerTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private SkillToolViewHandler handler;
     private MockedStatic<OBDal> mockedOBDal;
@@ -90,7 +86,7 @@ public class SkillToolViewHandlerTest extends WeldBaseTest {
     @Mock
     private Entity entity;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         handler = new SkillToolViewHandler() {
@@ -126,7 +122,7 @@ public class SkillToolViewHandlerTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedOBDal != null) {
             mockedOBDal.close();
@@ -207,11 +203,9 @@ public class SkillToolViewHandlerTest extends WeldBaseTest {
         mockedOBMessageUtils.when(() -> OBMessageUtils.messageBD("ETCOP_errorClient"))
                 .thenReturn("The current role does not have permission to modify, add or delete the assistant settings.");
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("The current role does not have permission to modify, add or delete the assistant settings.");
-
         // When
-        handler.onUpdate(updateEvent);
+        OBException exception = assertThrows(OBException.class, () -> handler.onUpdate(updateEvent));
+        assertThat(exception.getMessage(), containsString("The current role does not have permission to modify, add or delete the assistant settings."));
     }
 
     /**
@@ -272,10 +266,8 @@ public class SkillToolViewHandlerTest extends WeldBaseTest {
         mockedOBMessageUtils.when(() -> OBMessageUtils.messageBD("ETCOP_errorClient"))
                 .thenReturn("The current role does not have permission to modify, add or delete the assistant settings.");
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("The current role does not have permission to modify, add or delete the assistant settings.");
-
         // When
-        handler.onDelete(deleteEvent);
+        OBException exception = assertThrows(OBException.class, () -> handler.onDelete(deleteEvent));
+        assertThat(exception.getMessage(), containsString("The current role does not have permission to modify, add or delete the assistant settings."));
     }
 }

@@ -21,9 +21,9 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -54,7 +54,7 @@ public class AssistantSyncStatusHandlerTest extends WeldBaseTest {
 
     private CopilotApp mockTargetApp;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
         assistantSyncStatusHandler = new AssistantSyncStatusHandler() {
@@ -80,7 +80,7 @@ public class AssistantSyncStatusHandlerTest extends WeldBaseTest {
     /**
      * Tear down.
      */
-    @After
+    @AfterEach
     public void tearDown() {
         if (mockedModelProvider != null) mockedModelProvider.close();
         if (mockedCopilotAppInfoUtils != null) mockedCopilotAppInfoUtils.close();

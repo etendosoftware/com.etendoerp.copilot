@@ -39,11 +39,9 @@ import java.util.Properties;
 
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -61,11 +59,6 @@ import com.etendoerp.copilot.data.CopilotTool;
  */
 public class SyncToolStructureTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private SyncToolStructure syncToolStructure;
     private AutoCloseable mocks;
@@ -95,7 +88,7 @@ public class SyncToolStructureTest extends WeldBaseTest {
     private static final String RESULT_NOT_NULL = "Result should not be null";
     private static final String ERROR_MSG = "error";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         syncToolStructure = new SyncToolStructure();
@@ -135,7 +128,7 @@ public class SyncToolStructureTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedOBDal != null) {
             mockedOBDal.close();

@@ -21,9 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -59,7 +59,7 @@ public class MCPValidationHandlerTest extends WeldBaseTest {
   private CopilotMCP copilotMCP;
 
   @Override
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     super.setUp();
     mocks = MockitoAnnotations.openMocks(this);
@@ -72,7 +72,7 @@ public class MCPValidationHandlerTest extends WeldBaseTest {
     RequestContext.get().setVariableSecureApp(vsa);
   }
 
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mocks != null) {
       mocks.close();

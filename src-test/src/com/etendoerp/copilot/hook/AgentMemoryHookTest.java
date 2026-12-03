@@ -39,9 +39,9 @@ import java.util.Set;
 
 import org.hibernate.Session;
 import org.hibernate.query.Query;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -112,7 +112,7 @@ public class AgentMemoryHookTest extends WeldBaseTest {
    *
    * @throws Exception if setup fails
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     mocks = MockitoAnnotations.openMocks(this);
     agentMemoryHook = new AgentMemoryHook();
@@ -166,7 +166,7 @@ public class AgentMemoryHookTest extends WeldBaseTest {
    *
    * @throws Exception if teardown fails
    */
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mockedOBContext != null) {
       mockedOBContext.close();

@@ -26,11 +26,9 @@ import java.io.File;
 import java.nio.file.Files;
 
 import org.apache.commons.lang3.StringUtils;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -52,11 +50,6 @@ import com.etendoerp.copilot.util.FileUtils;
  * Text file hook test.
  */
 public class ProcessHQLAppSourceTest extends WeldBaseTest {
-  /**
-   * The Expected exception.
-   */
-  @Rule
-  public ExpectedException expectedException = ExpectedException.none();
 
   @Mock
   private CopilotFile mockCopilotFile;
@@ -78,7 +71,7 @@ public class ProcessHQLAppSourceTest extends WeldBaseTest {
   private static final String FILENAMETXT = "resulthql.txt";
   private CopilotAppSource mockCopilotAppSource;
 
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     super.setUp();
     mocks = MockitoAnnotations.openMocks(this);
@@ -91,7 +84,6 @@ public class ProcessHQLAppSourceTest extends WeldBaseTest {
         OBContext.getOBContext().getCurrentClient().getId(), OBContext.getOBContext().getCurrentOrganization().getId(),
         OBContext.getOBContext().getRole().getId());
     RequestContext.get().setVariableSecureApp(vsa);
-
 
     // Setup static mocks
     mockedWeldUtils = mockStatic(WeldUtils.class);
@@ -111,7 +103,7 @@ public class ProcessHQLAppSourceTest extends WeldBaseTest {
    * @throws Exception
    *     the exception
    */
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mocks != null) {
       mocks.close();
