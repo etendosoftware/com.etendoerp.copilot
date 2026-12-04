@@ -16,11 +16,9 @@
  */
 package com.etendoerp.copilot.eventhandler;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -42,6 +40,9 @@ import org.openbravo.model.ad.system.Language;
 
 import java.lang.reflect.Method;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -53,11 +54,6 @@ import static org.mockito.Mockito.when;
  */
 public class ToolAddedToSystemAppTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private ToolAddedToSystemApp handler;
     private MockedStatic<ModelProvider> mockedModelProvider;
@@ -86,7 +82,7 @@ public class ToolAddedToSystemAppTest extends WeldBaseTest {
     @Mock
     private Entity entity;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         handler = new ToolAddedToSystemApp() {
@@ -119,7 +115,7 @@ public class ToolAddedToSystemAppTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedModelProvider != null) {
             mockedModelProvider.close();
@@ -170,11 +166,9 @@ public class ToolAddedToSystemAppTest extends WeldBaseTest {
         mockedOBMessageUtils.when(() -> OBMessageUtils.messageBD("ETCOP_WrongClientApp"))
                 .thenReturn("It is only possible to add a Skill/Tool in the same client that the Assistant was defined.");
         
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("It is only possible to add a Skill/Tool in the same client that the Assistant was defined.");
-
         // When
-        handler.onUpdate(updateEvent);
+        OBException exception = assertThrows(OBException.class, () -> handler.onUpdate(updateEvent));
+        assertThat(exception.getMessage(), containsString("It is only possible to add a Skill/Tool in the same client that the Assistant was defined."));
     }
 
     /**
@@ -212,12 +206,8 @@ public class ToolAddedToSystemAppTest extends WeldBaseTest {
         mockedOBMessageUtils.when(() -> OBMessageUtils.messageBD("ETCOP_WrongClientApp"))
                 .thenReturn("It is only possible to add a Skill/Tool in the same client that the Assistant was defined.");
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("It is only possible to add a Skill/Tool in the same client that the Assistant was defined.");
-        
-        expectedException.expect(OBException.class);
-
         // When
-        handler.onSave(newEvent);
+        OBException exception = assertThrows(OBException.class, () -> handler.onSave(newEvent));
+        assertThat(exception.getMessage(), containsString("It is only possible to add a Skill/Tool in the same client that the Assistant was defined."));
     }
 }

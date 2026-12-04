@@ -36,9 +36,9 @@ import java.util.List;
 import org.codehaus.jettison.json.JSONObject;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -98,7 +98,7 @@ public class CopilotSyncStartupTest extends WeldBaseTest {
   private MockedStatic<OBProvider> mockedOBProvider;
   private MockedStatic<SessionInfo> mockedSessionInfo;
 
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     MockitoAnnotations.openMocks(this);
     startup = new TestableCopilotSyncStartup();
@@ -127,7 +127,7 @@ public class CopilotSyncStartupTest extends WeldBaseTest {
     mockedSessionInfo.when(SessionInfo::isInitialized).thenReturn(true);
   }
 
-  @After
+  @AfterEach
   public void tearDown() {
     if (mockedOBDal != null) mockedOBDal.close();
     if (mockedUtils != null) mockedUtils.close();

@@ -22,11 +22,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import com.etendoerp.copilot.util.CopilotVarReplacerUtil;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -42,9 +40,12 @@ import com.etendoerp.copilot.util.FileUtils;
 
 import org.openbravo.model.ad.system.Language;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -57,11 +58,6 @@ import static org.mockito.Mockito.when;
  * Remote file hook test.
  */
 public class RemoteFileHookTest extends WeldBaseTest {
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     @Mock
     private CopilotFile mockCopilotFile;
@@ -80,7 +76,7 @@ public class RemoteFileHookTest extends WeldBaseTest {
     private static final String EXAMPLE_FILE_URL = "https://example-files.online-convert.com/document/txt/example.txt";
     private static final String CUSTOM_TXT = "custom.txt";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         remoteFileHook = new RemoteFileHook();
@@ -110,7 +106,7 @@ public class RemoteFileHookTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mocks != null) {
             mocks.close();
@@ -131,7 +127,6 @@ public class RemoteFileHookTest extends WeldBaseTest {
             mockedOBMessageUtils.close();
         }
     }
-
 
     /**
      * Test type check valid type.
@@ -231,11 +226,9 @@ public class RemoteFileHookTest extends WeldBaseTest {
         mockedOBMessageUtils.when(() -> OBMessageUtils.messageBD("ETCOP_FileDownErr"))
                 .thenReturn("Error downloading file from URL: " + invalidUrl);
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Error downloading file from URL: " + invalidUrl);
-
         // When
-        remoteFileHook.exec(mockCopilotFile);
+        OBException exception = assertThrows(OBException.class, () -> remoteFileHook.exec(mockCopilotFile));
+        assertThat(exception.getMessage(), containsString("Error downloading file from URL: " + invalidUrl));
     }
 
     /**
@@ -245,7 +238,6 @@ public class RemoteFileHookTest extends WeldBaseTest {
      */
     @Test
     public void testDownloadFileInvalidUrl() throws Exception {
-        expectedException.expect(IOException.class);
-        RemoteFileHook.downloadFile("invalid://url", "test.txt");
+        assertThrows(IOException.class, () -> RemoteFileHook.downloadFile("invalid://url", "test.txt"));
     }
 }

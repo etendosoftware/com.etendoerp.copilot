@@ -34,11 +34,9 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
 import org.hibernate.Session;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -60,11 +58,6 @@ import com.smf.jobs.Result;
  * ExecTask test.
  */
 public class ExecTaskTest extends WeldBaseTest {
-  /**
-   * The Expected exception.
-   */
-  @Rule
-  public ExpectedException expectedException = ExpectedException.none();
 
   private ExecTask execTask;
   private AutoCloseable mocks;
@@ -100,7 +93,7 @@ public class ExecTaskTest extends WeldBaseTest {
   private static final String SHOULD_HAVE_ONE_TASK_MSG = "Should have one task";
   private static final String SHOULD_BE_CORRECT_TASK_MSG = "Should be the correct task";
 
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     mocks = MockitoAnnotations.openMocks(this);
     execTask = new ExecTask();
@@ -152,7 +145,7 @@ public class ExecTaskTest extends WeldBaseTest {
    * @throws Exception
    *     the exception
    */
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mocks != null) {
       mocks.close();

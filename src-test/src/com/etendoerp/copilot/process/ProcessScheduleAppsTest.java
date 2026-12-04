@@ -16,6 +16,7 @@
  */
 package com.etendoerp.copilot.process;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -34,11 +35,9 @@ import java.util.List;
 
 import org.codehaus.jettison.json.JSONObject;
 import org.openbravo.dal.service.Restriction;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -64,11 +63,6 @@ import com.etendoerp.copilot.util.OpenAIUtils;
  */
 public class ProcessScheduleAppsTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     @Mock
     private ProcessBundle processBundle;
@@ -110,7 +104,7 @@ public class ProcessScheduleAppsTest extends WeldBaseTest {
     private MockedStatic<RestServiceUtil> mockedRestServiceUtil;
     private AutoCloseable mocks;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         processScheduleApps = new ProcessScheduleApps();
@@ -148,7 +142,7 @@ public class ProcessScheduleAppsTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedOBDal != null) {
             mockedOBDal.close();
@@ -255,27 +249,27 @@ public class ProcessScheduleAppsTest extends WeldBaseTest {
     @Test
     public void testDoExecuteConnectionError() throws Exception {
         // Given
-        expectedException.expect(OBException.class);
+        assertThrows(OBException.class, () -> {
+            List<ETCOPSchedule> schedules = Collections.singletonList(schedule);
+            when(scheduleCriteria.list()).thenReturn(schedules);
+            when(schedule.getCopilotApp()).thenReturn(copilotApp);
+            when(roleAppCriteria.setMaxResults(1)).thenReturn(roleAppCriteria);
+            when(roleAppCriteria.uniqueResult()).thenReturn(roleApp);
         
-        List<ETCOPSchedule> schedules = Collections.singletonList(schedule);
-        when(scheduleCriteria.list()).thenReturn(schedules);
-        when(schedule.getCopilotApp()).thenReturn(copilotApp);
-        when(roleAppCriteria.setMaxResults(1)).thenReturn(roleAppCriteria);
-        when(roleAppCriteria.uniqueResult()).thenReturn(roleApp);
+            List<CopilotAppSource> sources = new ArrayList<>();
+            when(copilotApp.getETCOPAppSourceList()).thenReturn(sources);
         
-        List<CopilotAppSource> sources = new ArrayList<>();
-        when(copilotApp.getETCOPAppSourceList()).thenReturn(sources);
+            mockedOpenAIUtils.when(OpenAIUtils::getOpenaiApiKey).thenReturn("test-api-key");
         
-        mockedOpenAIUtils.when(OpenAIUtils::getOpenaiApiKey).thenReturn("test-api-key");
-        
-        mockedRestServiceUtil.when(() -> RestServiceUtil.handleQuestion(
-            anyBoolean(), any(), any(), any(), anyString(), anyList()
-        )).thenThrow(new java.net.ConnectException("Connection refused"));
+            mockedRestServiceUtil.when(() -> RestServiceUtil.handleQuestion(
+                anyBoolean(), any(), any(), any(), anyString(), anyList()
+            )).thenThrow(new java.net.ConnectException("Connection refused"));
 
-        // When
-        processScheduleApps.doExecute(processBundle);
+            // When
+            processScheduleApps.doExecute(processBundle);
 
-        // Then
-        verify(processLogger, times(4)).log(anyString());
+            // Then
+            verify(processLogger, times(4)).log(anyString());
+        });
     }
 }

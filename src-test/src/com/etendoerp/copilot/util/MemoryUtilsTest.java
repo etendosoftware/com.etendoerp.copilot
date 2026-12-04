@@ -16,19 +16,20 @@
  */
 package com.etendoerp.copilot.util;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -52,11 +53,6 @@ import com.etendoerp.copilot.data.CopilotApp;
  */
 public class MemoryUtilsTest extends WeldBaseTest {
 
-  /**
-   * Expected exception rule for testing exception scenarios.
-   */
-  @Rule
-  public ExpectedException expectedException = ExpectedException.none();
 
   private MockedStatic<OBProvider> mockedOBProvider;
   private MockedStatic<OBContext> mockedOBContext;
@@ -95,7 +91,7 @@ public class MemoryUtilsTest extends WeldBaseTest {
    *
    * @throws Exception if setup fails
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     mocks = MockitoAnnotations.openMocks(this);
 
@@ -122,7 +118,7 @@ public class MemoryUtilsTest extends WeldBaseTest {
    *
    * @throws Exception if teardown fails
    */
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mockedOBProvider != null) {
       mockedOBProvider.close();
@@ -163,11 +159,9 @@ public class MemoryUtilsTest extends WeldBaseTest {
   @Test
   public void testSaveMemoryFromQuestion_NullQuestion() {
     // Expect
-    expectedException.expect(NullPointerException.class);
-    expectedException.expectMessage("question must not be null");
-
     // Execute
-    MemoryUtils.saveMemoryFromQuestion(null, mockCopilotApp);
+    NullPointerException exception = assertThrows(NullPointerException.class, () -> MemoryUtils.saveMemoryFromQuestion(null, mockCopilotApp));
+    assertThat(exception.getMessage(), containsString("question must not be null"));
   }
 
   /**
@@ -176,11 +170,9 @@ public class MemoryUtilsTest extends WeldBaseTest {
   @Test
   public void testSaveMemoryFromQuestion_NullCopilotApp() {
     // Expect
-    expectedException.expect(NullPointerException.class);
-    expectedException.expectMessage("copilotApp must not be null");
-
     // Execute
-    MemoryUtils.saveMemoryFromQuestion(TEST_QUESTION, null);
+    NullPointerException exception = assertThrows(NullPointerException.class, () -> MemoryUtils.saveMemoryFromQuestion(TEST_QUESTION, null));
+    assertThat(exception.getMessage(), containsString("copilotApp must not be null"));
   }
 
   /**
@@ -251,11 +243,9 @@ public class MemoryUtilsTest extends WeldBaseTest {
   @Test
   public void testSaveMemoryFromQuestion_BothParametersNull() {
     // Expect
-    expectedException.expect(NullPointerException.class);
-    expectedException.expectMessage("question must not be null");
-
     // Execute
-    MemoryUtils.saveMemoryFromQuestion(null, null);
+    NullPointerException exception = assertThrows(NullPointerException.class, () -> MemoryUtils.saveMemoryFromQuestion(null, null));
+    assertThat(exception.getMessage(), containsString("question must not be null"));
   }
 
   /**

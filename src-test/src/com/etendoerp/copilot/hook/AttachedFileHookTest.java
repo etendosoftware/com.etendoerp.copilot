@@ -16,8 +16,11 @@
  */
 package com.etendoerp.copilot.hook;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -36,11 +39,9 @@ import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -60,11 +61,6 @@ import com.etendoerp.copilot.util.FileUtils;
  */
 public class AttachedFileHookTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private AttachedFileHook attachedFileHook;
     private MockedStatic<WeldUtils> mockedWeldUtils;
@@ -84,7 +80,7 @@ public class AttachedFileHookTest extends WeldBaseTest {
     private static final String TEST_FILENAME = "test.pdf";
     private static final String TEST_ATTACHMENT_ID = "test-attachment-id";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         attachedFileHook = new AttachedFileHook();
@@ -118,7 +114,7 @@ public class AttachedFileHookTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedWeldUtils != null) {
             mockedWeldUtils.close();
@@ -192,11 +188,9 @@ public class AttachedFileHookTest extends WeldBaseTest {
 
         when(mockCopilotFile.getName()).thenReturn("test");
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Missing attachment");
-
         // When
-        attachedFileHook.exec(mockCopilotFile);
+        OBException exception = assertThrows(OBException.class, () -> attachedFileHook.exec(mockCopilotFile));
+        assertThat(exception.getMessage(), containsString("Missing attachment"));
     }
 
     /**
@@ -213,11 +207,9 @@ public class AttachedFileHookTest extends WeldBaseTest {
         doThrow(new RuntimeException("Download failed"))
                 .when(mockAttachManager).download(anyString(), any(ByteArrayOutputStream.class));
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Error processing attached file");
-
         // When
-        attachedFileHook.exec(mockCopilotFile);
+        OBException exception = assertThrows(OBException.class, () -> attachedFileHook.exec(mockCopilotFile));
+        assertThat(exception.getMessage(), containsString("Error processing attached file"));
     }
 
     /**
@@ -260,15 +252,15 @@ public class AttachedFileHookTest extends WeldBaseTest {
         mockedFileUtils.when(() -> FileUtils.processFileAttachment(any(), any(), anyBoolean()))
                 .thenThrow(new RuntimeException("Processing error"));
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Error processing attached file");
-
         // When
-        try {
-            attachedFileHook.exec(mockCopilotFile);
-        } finally {
-            // Then - verify cleanup was called even on error
-            mockedFileUtils.verify(() -> FileUtils.cleanupTempFileIfNeeded(eq(mockCopilotFile), any()));
-        }
+        OBException exception = assertThrows(OBException.class, () -> {
+            try {
+                attachedFileHook.exec(mockCopilotFile);
+            } finally {
+                // Then - verify cleanup was called even on error
+                mockedFileUtils.verify(() -> FileUtils.cleanupTempFileIfNeeded(eq(mockCopilotFile), any()));
+            }
+        });
+        assertThat(exception.getMessage(), containsString("Error processing attached file"));
     }
 }

@@ -16,8 +16,11 @@
  */
 package com.etendoerp.copilot.hook;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -34,11 +37,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -59,11 +60,6 @@ import com.etendoerp.copilot.util.FileUtils;
  */
 public class HQLQueryHookTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private HQLQueryHook hqlQueryHook;
     private MockedStatic<OBDal> mockedOBDal;
@@ -96,7 +92,7 @@ public class HQLQueryHookTest extends WeldBaseTest {
     private static final String CLIENT_ID_1 = "client-1";
     private static final String CLIENT_ID_2 = "client-2";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         hqlQueryHook = new HQLQueryHook();
@@ -143,7 +139,7 @@ public class HQLQueryHookTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedOBDal != null) {
             mockedOBDal.close();
@@ -316,11 +312,9 @@ public class HQLQueryHookTest extends WeldBaseTest {
                 anyString(), anyString(), anyString(), anyString()
         )).thenThrow(new RuntimeException("HQL execution failed"));
 
-        expectedException.expect(RuntimeException.class);
-        expectedException.expectMessage("HQL execution failed");
-
         // When
-        hqlQueryHook.exec(mockCopilotFile);
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> hqlQueryHook.exec(mockCopilotFile));
+        assertThat(exception.getMessage(), containsString("HQL execution failed"));
     }
 
     /**
@@ -346,10 +340,8 @@ public class HQLQueryHookTest extends WeldBaseTest {
         mockedFileUtils.when(() -> FileUtils.createSecureTempFile(anyString(), anyString()))
                 .thenThrow(new IOException("Cannot create temp file"));
 
-        expectedException.expect(OBException.class);
-
         // When
-        hqlQueryHook.exec(mockCopilotFile);
+        assertThrows(OBException.class, () -> hqlQueryHook.exec(mockCopilotFile));
     }
 
     /**
@@ -375,16 +367,16 @@ public class HQLQueryHookTest extends WeldBaseTest {
         mockedFileUtils.when(() -> FileUtils.refreshFileForNonMultiClient(any(), any()))
                 .thenThrow(new RuntimeException("Refresh failed"));
 
-        expectedException.expect(RuntimeException.class);
-        expectedException.expectMessage("Refresh failed");
-
         // When
-        try {
-            hqlQueryHook.exec(mockCopilotFile);
-        } finally {
-            // Then - verify cleanup was called even on error
-            mockedFileUtils.verify(() -> FileUtils.cleanupTempFileIfNeeded(eq(mockCopilotFile), any(Path.class)), times(1));
-        }
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            try {
+                hqlQueryHook.exec(mockCopilotFile);
+            } finally {
+                // Then - verify cleanup was called even on error
+                mockedFileUtils.verify(() -> FileUtils.cleanupTempFileIfNeeded(eq(mockCopilotFile), any(Path.class)), times(1));
+            }
+        });
+        assertThat(exception.getMessage(), containsString("Refresh failed"));
     }
 
     /**

@@ -17,11 +17,9 @@
 package com.etendoerp.copilot.eventhandler;
 
 import com.etendoerp.copilot.data.CopilotApp;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -39,6 +37,9 @@ import java.lang.reflect.Method;
 
 import com.etendoerp.copilot.data.TeamMember;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
@@ -49,11 +50,6 @@ import static org.mockito.Mockito.when;
  */
 public class TeamMemberValidationsTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private TeamMemberValidations validations;
 
@@ -87,7 +83,7 @@ public class TeamMemberValidationsTest extends WeldBaseTest {
     private AutoCloseable mocks;
     private static final String ASSISTANT_MEMBER_NAME = "Test copilotAppMember";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         // Initialize mocks
         mocks = MockitoAnnotations.openMocks(this);
@@ -131,7 +127,7 @@ public class TeamMemberValidationsTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedModelProvider != null) {
             mockedModelProvider.close();
@@ -146,7 +142,6 @@ public class TeamMemberValidationsTest extends WeldBaseTest {
             mocks.close();
         }
     }
-
 
     /**
      * Test on update valid team member.
@@ -192,11 +187,9 @@ public class TeamMemberValidationsTest extends WeldBaseTest {
         // Given
         when(teamMember.getMember()).thenReturn(null);
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Team member cannot be null");
-
         // When
-        validations.onUpdate(updateEvent);
+        OBException exception = assertThrows(OBException.class, () -> validations.onUpdate(updateEvent));
+        assertThat(exception.getMessage(), containsString("Team member cannot be null"));
     }
 
     /**
@@ -209,11 +202,9 @@ public class TeamMemberValidationsTest extends WeldBaseTest {
         when(copilotAppMember.getDescription()).thenReturn("");
         when(copilotAppMember.getName()).thenReturn(ASSISTANT_MEMBER_NAME);
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Member Test copilotAppMember must have a description");
-
         // When
-        validations.onSave(newEvent);
+        OBException exception = assertThrows(OBException.class, () -> validations.onSave(newEvent));
+        assertThat(exception.getMessage(), containsString("Member Test copilotAppMember must have a description"));
     }
 
     /**
@@ -226,10 +217,8 @@ public class TeamMemberValidationsTest extends WeldBaseTest {
         when(copilotAppMember.getDescription()).thenReturn(null);
         when(copilotAppMember.getName()).thenReturn(ASSISTANT_MEMBER_NAME);
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Member Test copilotAppMember must have a description");
-
         // When
-        validations.onUpdate(updateEvent);
+        OBException exception = assertThrows(OBException.class, () -> validations.onUpdate(updateEvent));
+        assertThat(exception.getMessage(), containsString("Member Test copilotAppMember must have a description"));
     }
 }

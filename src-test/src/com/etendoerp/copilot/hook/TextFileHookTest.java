@@ -16,8 +16,11 @@
  */
 package com.etendoerp.copilot.hook;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -31,11 +34,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -53,11 +54,6 @@ import com.etendoerp.copilot.util.FileUtils;
  */
 public class TextFileHookTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private TextFileHook textFileHook;
     private MockedStatic<WeldUtils> mockedWeldUtils;
@@ -73,7 +69,7 @@ public class TextFileHookTest extends WeldBaseTest {
 
     private static final String TEST_CONTENT = "test content";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         textFileHook = new TextFileHook();
@@ -99,7 +95,7 @@ public class TextFileHookTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedWeldUtils != null) {
             mockedWeldUtils.close();
@@ -186,11 +182,9 @@ public class TextFileHookTest extends WeldBaseTest {
         when(mockCopilotFile.getText()).thenReturn(null);
         when(mockCopilotFile.getName()).thenReturn("test");
 
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Error refreshing file");
-
         // When
-        textFileHook.exec(mockCopilotFile);
+        OBException exception = assertThrows(OBException.class, () -> textFileHook.exec(mockCopilotFile));
+        assertThat(exception.getMessage(), containsString("Error refreshing file"));
     }
 
     /**

@@ -19,11 +19,9 @@ package com.etendoerp.copilot.eventhandler;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -38,6 +36,9 @@ import org.openbravo.erpCommon.utility.OBMessageUtils;
 
 import com.etendoerp.copilot.data.CopilotApp;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -48,11 +49,6 @@ import static org.mockito.Mockito.when;
  */
 public class AssistantValidationsTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private AssistantValidations validations;
     private MockedStatic<ModelProvider> mockedModelProvider;
@@ -71,7 +67,7 @@ public class AssistantValidationsTest extends WeldBaseTest {
     @Mock
     private Entity copilotEntity;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         validations = new AssistantValidations() {
@@ -104,7 +100,7 @@ public class AssistantValidationsTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mockedModelProvider != null) {
             mockedModelProvider.close();
@@ -169,11 +165,9 @@ public class AssistantValidationsTest extends WeldBaseTest {
     public void testOnUpdateTemperatureTooHigh() {
         // Given
         when(copilotApp.getTemperature()).thenReturn(new BigDecimal("2.1"));
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage(TEMP_ERROR_MSG);
-
         // When
-        validations.onUpdate(updateEvent);
+        OBException exception = assertThrows(OBException.class, () -> validations.onUpdate(updateEvent));
+        assertThat(exception.getMessage(), containsString(TEMP_ERROR_MSG));
     }
 
     /**
@@ -183,11 +177,9 @@ public class AssistantValidationsTest extends WeldBaseTest {
     public void testOnUpdateTemperatureTooLow() {
         // Given
         when(copilotApp.getTemperature()).thenReturn(new BigDecimal("-0.1"));
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage(TEMP_ERROR_MSG);
-
         // When
-        validations.onUpdate(updateEvent);
+        OBException exception = assertThrows(OBException.class, () -> validations.onUpdate(updateEvent));
+        assertThat(exception.getMessage(), containsString(TEMP_ERROR_MSG));
     }
 
     /**
@@ -197,11 +189,9 @@ public class AssistantValidationsTest extends WeldBaseTest {
     public void testOnSaveTemperatureTooHigh() {
         // Given
         when(copilotApp.getTemperature()).thenReturn(new BigDecimal("2.1"));
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage(TEMP_ERROR_MSG);
-
         // When
-        validations.onSave(newEvent);
+        OBException exception = assertThrows(OBException.class, () -> validations.onSave(newEvent));
+        assertThat(exception.getMessage(), containsString(TEMP_ERROR_MSG));
     }
 
     /**
@@ -211,10 +201,8 @@ public class AssistantValidationsTest extends WeldBaseTest {
     public void testOnSaveTemperatureTooLow() {
         // Given
         when(copilotApp.getTemperature()).thenReturn(new BigDecimal("-0.1"));
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage(TEMP_ERROR_MSG);
-
         // When
-        validations.onSave(newEvent);
+        OBException exception = assertThrows(OBException.class, () -> validations.onSave(newEvent));
+        assertThat(exception.getMessage(), containsString(TEMP_ERROR_MSG));
     }
 }

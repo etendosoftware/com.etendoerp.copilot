@@ -39,11 +39,9 @@ import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -78,11 +76,6 @@ import com.etendoerp.webhookevents.data.DefinedwebhookRole;
  * Sync assistant test.
  */
 public class SyncAssistantTest extends WeldBaseTest {
-  /**
-   * The Expected exception.
-   */
-  @Rule
-  public ExpectedException expectedException = ExpectedException.none();
 
   private SyncAssistant syncAssistant;
   private AutoCloseable mocks;
@@ -127,8 +120,7 @@ public class SyncAssistantTest extends WeldBaseTest {
   private static final String RESULT_NOT_NULL = "Result should not be null";
   private static final String TEST_API_KEY = "test-api-key";
 
-
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     mocks = MockitoAnnotations.openMocks(this);
     syncAssistant = new SyncAssistant();
@@ -213,7 +205,7 @@ public class SyncAssistantTest extends WeldBaseTest {
    * @throws Exception
    *     the exception
    */
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mocks != null) {
       mocks.close();
@@ -320,7 +312,6 @@ public class SyncAssistantTest extends WeldBaseTest {
     assertEquals("Should have error severity", "error", message.getString("severity"));
     assertEquals("Should have no records error message", errorMsg, message.getString("text"));
   }
-
 
 
   /**

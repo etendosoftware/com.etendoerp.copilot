@@ -20,9 +20,9 @@ import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -62,7 +62,7 @@ public class AssistantRoleCreatedRemovedTest extends WeldBaseTest {
     @Mock
     private CopilotRoleApp mockCopilotRoleApp;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
         assistantRoleCreatedRemoved = new AssistantRoleCreatedRemoved() {
@@ -88,7 +88,7 @@ public class AssistantRoleCreatedRemovedTest extends WeldBaseTest {
     /**
      * Tear down.
      */
-    @After
+    @AfterEach
     public void tearDown() {
         if (mockedOBDal != null) mockedOBDal.close();
         if (mockedModelProvider != null) mockedModelProvider.close();

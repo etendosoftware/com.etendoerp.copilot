@@ -194,7 +194,7 @@ public class TrackingUtilTest {
     when(mockConversationCriteria.addOrderBy(anyString(), anyBoolean())).thenReturn(mockConversationCriteria);
     when(mockConversationCriteria.setMaxResults(1)).thenReturn(mockConversationCriteria);
     when(mockMessageCriteria.add(any(Restriction.class))).thenReturn(mockMessageCriteria);
-    doNothing().when(mockMessageCriteria).setProjection(any());
+    when(mockMessageCriteria.setProjection(any())).thenReturn(mockMessageCriteria);
 
     // Configure CopilotModelUtils mock
     mockedCopilotModelUtils.when(() -> CopilotModelUtils.getAppModel(mockApp)).thenReturn(TEST_MODEL_NAME);

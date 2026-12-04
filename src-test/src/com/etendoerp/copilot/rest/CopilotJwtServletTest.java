@@ -17,9 +17,9 @@
 package com.etendoerp.copilot.rest;
 
 import com.etendoerp.copilot.util.OpenAIUtils;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.weld.test.WeldBaseTest;
@@ -51,7 +51,7 @@ public class CopilotJwtServletTest extends WeldBaseTest {
     private AutoCloseable mocks;
 
     @Override
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
         mocks = MockitoAnnotations.openMocks(this);
@@ -65,7 +65,7 @@ public class CopilotJwtServletTest extends WeldBaseTest {
                 TestConstants.Clients.SYSTEM, TestConstants.Orgs.MAIN);
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mocks != null) {
             mocks.close();

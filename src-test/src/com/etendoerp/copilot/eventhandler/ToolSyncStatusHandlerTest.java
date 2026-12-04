@@ -21,9 +21,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.openbravo.dal.service.Restriction;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -86,7 +86,7 @@ public class ToolSyncStatusHandlerTest extends WeldBaseTest {
     @Mock
     private OBCriteria<CopilotAppTool> criteria;
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         handler = new ToolSyncStatusHandler() {
@@ -116,7 +116,7 @@ public class ToolSyncStatusHandlerTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         mockedOBDal.close();
         mockedModelProvider.close();

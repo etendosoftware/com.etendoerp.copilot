@@ -16,6 +16,8 @@
  */
 package com.etendoerp.copilot.hook;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertEquals;
 
 import java.util.ArrayList;
@@ -23,11 +25,9 @@ import java.util.List;
 
 import jakarta.enterprise.inject.Instance;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
@@ -35,6 +35,7 @@ import org.openbravo.base.weld.test.WeldBaseTest;
 
 import com.etendoerp.copilot.data.CopilotFile;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -46,11 +47,6 @@ import static org.mockito.Mockito.when;
  */
 public class CopilotFileHookManagerTest extends WeldBaseTest {
 
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     @Mock
     private Instance<CopilotFileHook> mockCopFileHooks;
@@ -62,7 +58,7 @@ public class CopilotFileHookManagerTest extends WeldBaseTest {
     private AutoCloseable mocks;
     private static final String TEST_TYPE = "testType";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         mocks = MockitoAnnotations.openMocks(this);
         hookManager = new CopilotFileHookManager();
@@ -78,7 +74,7 @@ public class CopilotFileHookManagerTest extends WeldBaseTest {
      *
      * @throws Exception the exception
      */
-    @After
+    @AfterEach
     public void tearDown() throws Exception {
         if (mocks != null) {
             mocks.close();
@@ -194,10 +190,8 @@ public class CopilotFileHookManagerTest extends WeldBaseTest {
         when(mockCopFileHooks.iterator()).thenReturn(mockHookList.iterator());
 
         // Then
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage("Test exception");
-
         // When
-        hookManager.executeHooks(mockCopilotFile);
+        OBException exception = assertThrows(OBException.class, () -> hookManager.executeHooks(mockCopilotFile));
+        assertThat(exception.getMessage(), containsString("Test exception"));
     }
 }

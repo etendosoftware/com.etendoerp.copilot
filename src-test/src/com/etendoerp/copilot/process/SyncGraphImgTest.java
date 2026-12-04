@@ -16,7 +16,10 @@
  */
 package com.etendoerp.copilot.process;
 
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -38,11 +41,9 @@ import java.util.Properties;
 import org.apache.commons.lang3.StringUtils;
 import org.codehaus.jettison.json.JSONArray;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
@@ -62,11 +63,6 @@ import com.etendoerp.copilot.rest.RestServiceUtil;
 public class SyncGraphImgTest extends WeldBaseTest {
 
     public static final String HTML_EXAMPLE = "<!DOCTYPE html>%n<html>%n%n<head>%n    <title>Imagen en base64</title>%n</head>%n%n<body>%n    <img src=\"data:image/jpeg;base64,%s\" %n    %n  style=\"max-width: 100%%; height: auto;\"%n    \n     />\n</body>\n\n</html>";
-    /**
-     * The Expected exception.
-     */
-    @Rule
-    public ExpectedException expectedException = ExpectedException.none();
 
     private SyncGraphImg syncGraphImg;
 
@@ -86,7 +82,7 @@ public class SyncGraphImgTest extends WeldBaseTest {
     private static final String RECORD_1 = "record1";
     private static final String RECORD_IDS = "recordIds";
 
-    @Before
+    @BeforeEach
     public void setUp() throws Exception {
         MockitoAnnotations.openMocks(this);
         syncGraphImg = spy(new SyncGraphImg());
@@ -116,7 +112,7 @@ public class SyncGraphImgTest extends WeldBaseTest {
     /**
      * Tear down.
      */
-    @After
+    @AfterEach
     public void tearDown() {
         if (mockedOBDal != null) {
             mockedOBDal.close();
@@ -147,16 +143,16 @@ public class SyncGraphImgTest extends WeldBaseTest {
         String content = "{}";
 
         // Expect
-        expectedException.expect(OBException.class);
-        expectedException.expectMessage(TEST_MSG);
-
         // When
-        doThrow(new OBException(TEST_MSG))
-                .when(syncGraphImg)
-                .doExecute(anyMap(),anyString());
+        OBException exception = assertThrows(OBException.class, () -> {
+            doThrow(new OBException(TEST_MSG))
+                    .when(syncGraphImg)
+                    .doExecute(anyMap(),anyString());
 
-        // When
-        syncGraphImg.doExecute(parameters, content);
+            // When
+            syncGraphImg.doExecute(parameters, content);
+        });
+        assertThat(exception.getMessage(), containsString(TEST_MSG));
     }
 
     /**

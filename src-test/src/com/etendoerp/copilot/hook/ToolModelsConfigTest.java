@@ -30,9 +30,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.codehaus.jettison.json.JSONException;
 import org.codehaus.jettison.json.JSONObject;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
@@ -100,7 +100,7 @@ public class ToolModelsConfigTest extends WeldBaseTest {
    *
    * @throws Exception if there's an error during initialization
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     mocks = MockitoAnnotations.openMocks(this);
     toolModelsConfig = new ToolModelsConfig();
@@ -113,7 +113,7 @@ public class ToolModelsConfigTest extends WeldBaseTest {
    *
    * @throws Exception if there's an error during cleanup
    */
-  @After
+  @AfterEach
   public void tearDown() throws Exception {
     if (mocks != null) {
       mocks.close();
