@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
-import org.openbravo.base.weld.test.WeldBaseTest;
 
 import com.etendoerp.copilot.data.CopilotApp;
 
@@ -45,7 +44,7 @@ import static org.mockito.Mockito.when;
 /**
  * Open AI prompt hook manager test.
  */
-public class OpenAIPromptHookManagerTest extends WeldBaseTest {
+public class OpenAIPromptHookManagerTest {
 
 
     @Mock

@@ -46,7 +46,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.session.OBPropertiesProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
 import org.openbravo.erpCommon.utility.OBError;
@@ -57,7 +56,7 @@ import com.etendoerp.copilot.data.CopilotTool;
 /**
  * Sync tool structure test.
  */
-public class SyncToolStructureTest extends WeldBaseTest {
+public class SyncToolStructureTest {
 
 
     private SyncToolStructure syncToolStructure;

@@ -47,7 +47,6 @@ import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.weld.WeldUtils;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.application.attachment.AttachImplementationManager;
 import org.openbravo.model.ad.utility.Attachment;
 
@@ -59,7 +58,7 @@ import com.etendoerp.copilot.util.FileUtils;
 /**
  * Attached file hook test.
  */
-public class AttachedFileHookTest extends WeldBaseTest {
+public class AttachedFileHookTest {
 
 
     private AttachedFileHook attachedFileHook;

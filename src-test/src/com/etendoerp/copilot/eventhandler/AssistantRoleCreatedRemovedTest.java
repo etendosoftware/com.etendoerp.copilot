@@ -28,7 +28,6 @@ import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.kernel.event.EntityDeleteEvent;
 import org.openbravo.client.kernel.event.EntityPersistenceEvent;
 import org.openbravo.dal.service.OBCriteria;
@@ -48,7 +47,7 @@ import static org.mockito.Mockito.when;
 /**
  * Assistant role created removed test.
  */
-public class AssistantRoleCreatedRemovedTest extends WeldBaseTest {
+public class AssistantRoleCreatedRemovedTest {
     private AssistantRoleCreatedRemoved assistantRoleCreatedRemoved;
     private MockedStatic<OBDal> mockedOBDal;
     private MockedStatic<ModelProvider> mockedModelProvider;

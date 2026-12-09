@@ -47,7 +47,6 @@ import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.provider.OBProvider;
 import org.openbravo.base.weld.WeldUtils;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.Restriction;
@@ -75,7 +74,7 @@ import com.etendoerp.webhookevents.data.DefinedwebhookRole;
 /**
  * Sync assistant test.
  */
-public class SyncAssistantTest extends WeldBaseTest {
+public class SyncAssistantTest {
 
   private SyncAssistant syncAssistant;
   private AutoCloseable mocks;

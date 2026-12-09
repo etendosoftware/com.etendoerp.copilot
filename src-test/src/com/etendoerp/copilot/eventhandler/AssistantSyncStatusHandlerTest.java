@@ -30,7 +30,6 @@ import org.mockito.MockitoAnnotations;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
 import org.openbravo.base.model.Property;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.kernel.event.EntityPersistenceEvent;
 import org.openbravo.client.kernel.event.EntityUpdateEvent;
 
@@ -40,7 +39,7 @@ import com.etendoerp.copilot.util.CopilotAppInfoUtils;
 /**
  * Assistant sync status handler test.
  */
-public class AssistantSyncStatusHandlerTest extends WeldBaseTest {
+public class AssistantSyncStatusHandlerTest {
     private AssistantSyncStatusHandler assistantSyncStatusHandler;
     private MockedStatic<ModelProvider> mockedModelProvider;
     private MockedStatic<CopilotAppInfoUtils> mockedCopilotAppInfoUtils;

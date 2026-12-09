@@ -31,7 +31,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
-import org.openbravo.base.weld.test.WeldBaseTest;
 
 import com.etendoerp.copilot.data.CopilotFile;
 
@@ -45,7 +44,7 @@ import static org.mockito.Mockito.when;
 /**
  * Copilot file hook manager test.
  */
-public class CopilotFileHookManagerTest extends WeldBaseTest {
+public class CopilotFileHookManagerTest {
 
 
     @Mock

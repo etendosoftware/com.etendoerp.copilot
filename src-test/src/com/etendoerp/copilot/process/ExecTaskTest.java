@@ -41,7 +41,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.session.OBPropertiesProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.SessionHandler;
 import org.openbravo.dal.service.OBDal;
 import org.openbravo.erpCommon.utility.OBMessageUtils;
@@ -57,7 +56,7 @@ import com.smf.jobs.Result;
 /**
  * ExecTask test.
  */
-public class ExecTaskTest extends WeldBaseTest {
+public class ExecTaskTest {
 
   private ExecTask execTask;
   private AutoCloseable mocks;
