@@ -45,7 +45,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.dal.service.OBDal;
 import org.openbravo.erpCommon.utility.OBMessageUtils;
@@ -59,7 +58,7 @@ import com.smf.securewebservices.utils.SecureWebServicesUtils;
 /**
  * Check hosts button test.
  */
-public class CheckHostsButtonTest extends WeldBaseTest {
+public class CheckHostsButtonTest {
 
 
   private MockedStatic<SecureWebServicesUtils> mockedSecureWebServicesUtils;

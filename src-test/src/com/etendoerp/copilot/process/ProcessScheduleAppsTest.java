@@ -42,7 +42,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
@@ -61,7 +60,7 @@ import com.etendoerp.copilot.util.OpenAIUtils;
 /**
  * Process schedule apps test.
  */
-public class ProcessScheduleAppsTest extends WeldBaseTest {
+public class ProcessScheduleAppsTest {
 
 
     @Mock

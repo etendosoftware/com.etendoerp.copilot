@@ -48,7 +48,6 @@ import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.provider.OBProvider;
 import org.openbravo.base.session.OBPropertiesProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
@@ -64,7 +63,7 @@ import com.etendoerp.copilot.data.CopilotModel;
 /**
  * Copilot model utils test.
  */
-public class CopilotModelUtilsTest2 extends WeldBaseTest {
+public class CopilotModelUtilsTest2 {
 
 
     private MockedStatic<OBDal> mockedOBDal;

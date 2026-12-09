@@ -49,7 +49,6 @@ import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.session.OBPropertiesProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.dal.service.OBCriteria;
 import org.openbravo.dal.service.OBDal;
 import org.openbravo.erpCommon.utility.OBMessageUtils;
@@ -60,7 +59,7 @@ import com.etendoerp.copilot.rest.RestServiceUtil;
 /**
  * Sync graph img test.
  */
-public class SyncGraphImgTest extends WeldBaseTest {
+public class SyncGraphImgTest {
 
     public static final String HTML_EXAMPLE = "<!DOCTYPE html>%n<html>%n%n<head>%n    <title>Imagen en base64</title>%n</head>%n%n<body>%n    <img src=\"data:image/jpeg;base64,%s\" %n    %n  style=\"max-width: 100%%; height: auto;\"%n    \n     />\n</body>\n\n</html>";
 

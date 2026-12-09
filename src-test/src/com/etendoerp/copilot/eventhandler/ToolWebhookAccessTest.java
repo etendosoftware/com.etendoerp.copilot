@@ -25,7 +25,6 @@ import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.kernel.event.EntityDeleteEvent;
 import org.openbravo.client.kernel.event.EntityNewEvent;
 import org.openbravo.client.kernel.event.EntityPersistenceEvent;
@@ -51,7 +50,7 @@ import static org.mockito.Mockito.when;
 /**
  * Tool webhook access test.
  */
-public class ToolWebhookAccessTest extends WeldBaseTest {
+public class ToolWebhookAccessTest {
 
 
     private ToolWebhookAccess handler;

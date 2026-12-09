@@ -36,7 +36,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.base.session.OBPropertiesProvider;
 
 import com.etendoerp.copilot.data.CopilotApp;
@@ -46,7 +45,7 @@ import org.openbravo.erpCommon.utility.OBMessageUtils;
 /**
  * Unit tests for {@link GetMCPConfiguration}.
  */
-public class GetMCPConfigurationTest extends WeldBaseTest {
+public class GetMCPConfigurationTest {
 
   public static final String LOCALHOST_WARNING = "LOCALHOST_WARNING";
   public static final String DIRECT = "Direct";
@@ -65,7 +64,6 @@ public class GetMCPConfigurationTest extends WeldBaseTest {
   private MockedStatic<OBMessageUtils> mockedOBMessageUtils;
 
   @BeforeEach
-  @Override
   public void setUp() {
     mocks = MockitoAnnotations.openMocks(this);
     mockedCopilotUtils = mockStatic(CopilotUtils.class);

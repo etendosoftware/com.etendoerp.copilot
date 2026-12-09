@@ -25,7 +25,6 @@ import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.kernel.event.EntityDeleteEvent;
 import org.openbravo.client.kernel.event.EntityNewEvent;
 import org.openbravo.client.kernel.event.EntityPersistenceEvent;
@@ -53,7 +52,7 @@ import static org.mockito.Mockito.when;
 /**
  * Skill tool view handler test.
  */
-public class SkillToolViewHandlerTest extends WeldBaseTest {
+public class SkillToolViewHandlerTest {
 
 
     private SkillToolViewHandler handler;

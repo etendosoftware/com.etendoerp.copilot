@@ -34,7 +34,6 @@ import org.mockito.MockitoAnnotations;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
 import org.openbravo.base.model.Property;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.kernel.event.EntityDeleteEvent;
 import org.openbravo.client.kernel.event.EntityNewEvent;
 import org.openbravo.client.kernel.event.EntityPersistenceEvent;
@@ -52,7 +51,7 @@ import java.lang.reflect.Method;
 /**
  * Assistant Knowledge Base sync status handler test.
  */
-public class AssistantKBSyncStatusHandlerTest extends WeldBaseTest {
+public class AssistantKBSyncStatusHandlerTest {
 
     private AssistantKBSyncStatusHandler handler;
     private MockedStatic<ModelProvider> mockedModelProvider;

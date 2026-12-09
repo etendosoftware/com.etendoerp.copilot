@@ -30,7 +30,6 @@ import org.mockito.MockitoAnnotations;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
 import org.openbravo.base.model.Property;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.kernel.event.EntityDeleteEvent;
 import org.openbravo.client.kernel.event.EntityNewEvent;
 import org.openbravo.client.kernel.event.EntityPersistenceEvent;
@@ -55,7 +54,7 @@ import static org.mockito.Mockito.when;
 /**
  * Tool sync status handler test.
  */
-public class ToolSyncStatusHandlerTest extends WeldBaseTest {
+public class ToolSyncStatusHandlerTest {
 
     private ToolSyncStatusHandler handler;
     private MockedStatic<OBDal> mockedOBDal;

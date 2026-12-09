@@ -28,7 +28,6 @@ import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.model.Entity;
 import org.openbravo.base.model.ModelProvider;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.kernel.event.EntityNewEvent;
 import org.openbravo.client.kernel.event.EntityPersistenceEvent;
 import org.openbravo.client.kernel.event.EntityUpdateEvent;
@@ -47,7 +46,7 @@ import static org.mockito.Mockito.when;
 /**
  * Assistant validations test.
  */
-public class AssistantValidationsTest extends WeldBaseTest {
+public class AssistantValidationsTest {
 
 
     private AssistantValidations validations;

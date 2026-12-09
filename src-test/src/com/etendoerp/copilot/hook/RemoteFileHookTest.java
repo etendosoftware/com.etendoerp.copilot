@@ -30,7 +30,6 @@ import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.weld.WeldUtils;
-import org.openbravo.base.weld.test.WeldBaseTest;
 import org.openbravo.client.application.attachment.AttachImplementationManager;
 import org.openbravo.dal.core.OBContext;
 import org.openbravo.erpCommon.utility.OBMessageUtils;
@@ -57,7 +56,7 @@ import static org.mockito.Mockito.when;
 /**
  * Remote file hook test.
  */
-public class RemoteFileHookTest extends WeldBaseTest {
+public class RemoteFileHookTest {
 
     @Mock
     private CopilotFile mockCopilotFile;
