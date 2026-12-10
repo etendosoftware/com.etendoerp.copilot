@@ -62,6 +62,8 @@ import com.etendoerp.copilot.data.CopilotFile;
  * and app configuration management.
  */
 public class CopilotUtilsTest extends WeldBaseTest {
+  private static final String ETENDO_HOST_PROPERTY = "etendo.host";
+  private static final String DEFAULT_ETENDO_HOST = "http://localhost:8080/etendo";
 
   private static final String KB_VECTORDB_ID_KEY = "kb_vectordb_id";
   private static final String EXTENSION_KEY = "extension";
@@ -168,12 +170,28 @@ public class CopilotUtilsTest extends WeldBaseTest {
   }
 
   /**
-   * Test getEtendoHost returns the correct Etendo host URL.
-   * Verifies that the method returns the expected localhost URL with port and context path.
+   * Test getEtendoHost returns the configured Etendo host URL.
+   * When the environment does not configure {@code etendo.host} (or the legacy {@code ETENDO_HOST}),
+   * as in CI where Copilot's interactive setup never runs, the test sets the default value
+   * {@code http://localhost:8080/etendo} in the in-memory properties and removes it afterwards.
    */
   @Test
   public void testGetEtendoHost() {
-    assertEquals("http://localhost:8080/etendo", CopilotUtils.getEtendoHost());
+    Properties properties = OBPropertiesProvider.getInstance().getOpenbravoProperties();
+    boolean configured = properties.containsKey(ETENDO_HOST_PROPERTY)
+        || properties.containsKey("ETENDO_HOST");
+    if (!configured) {
+      properties.setProperty(ETENDO_HOST_PROPERTY, DEFAULT_ETENDO_HOST);
+    }
+    try {
+      String expectedHost = CopilotUtils.readPropertyWithLegacyCompatibility(properties,
+          ETENDO_HOST_PROPERTY, null);
+      assertEquals(expectedHost, CopilotUtils.getEtendoHost());
+    } finally {
+      if (!configured) {
+        properties.remove(ETENDO_HOST_PROPERTY);
+      }
+    }
   }
 
   /**
