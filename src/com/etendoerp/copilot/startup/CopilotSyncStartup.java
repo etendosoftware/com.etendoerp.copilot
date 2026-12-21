@@ -20,6 +20,7 @@ import org.codehaus.jettison.json.JSONObject;
 import org.hibernate.criterion.Restrictions;
 import org.hibernate.query.Query;
 import org.openbravo.base.provider.OBProvider;
+import org.openbravo.base.session.OBPropertiesProvider;
 import org.openbravo.client.kernel.ApplicationInitializer;
 import org.openbravo.client.kernel.ComponentProvider;
 import org.openbravo.dal.core.OBContext;
@@ -45,6 +46,11 @@ import com.etendoerp.copilot.util.CopilotUtils;
 @ComponentProvider.Qualifier(CopilotSyncStartup.COPILOT_SYNC_STARTUP)
 public class CopilotSyncStartup implements ApplicationInitializer {
   public static final String COPILOT_SYNC_STARTUP = "copilotSyncStartup";
+  /**
+   * Openbravo.properties key. Set it to false so the startup synchronization does not grant
+   * agent access to the client admin roles nor to the current role. Defaults to true.
+   */
+  public static final String GRANT_ROLE_ACCESS_PROPERTY = "copilot.startup.grant.role.access";
   private static final Logger log = LogManager.getLogger(CopilotSyncStartup.class);
   private static final int MAX_RETRIES = 5;
   private static final long RETRY_DELAY_MS = 30_000L;
@@ -89,6 +95,10 @@ public class CopilotSyncStartup implements ApplicationInitializer {
       }
       JSONObject content = new JSONObject();
       content.put(RECORD_IDS, ids);
+      if (!isRoleAccessGrantEnabled()) {
+        content.put(SyncAssistant.SKIP_ROLE_ACCESS, true);
+        log.info("CopilotSyncStartup: role access grant disabled by {}", GRANT_ROLE_ACCESS_PROPERTY);
+      }
 
       runSyncThread(() -> executeSync(content));
       log.info("CopilotSyncStartup: launched async synchronization in background for {} agents", appsToSync.size());
@@ -113,7 +123,7 @@ public class CopilotSyncStartup implements ApplicationInitializer {
       // fail in saveContextInfoIntoDB with "relation ad_context_info does not exist".
       waitForSessionInfoInitialized();
       OBContext.setAdminMode();
-      ensureClientAdminRoleAccess(content);
+      grantClientAdminRoleAccessIfEnabled(content);
       waitForCopilotService();
       JSONObject res = executeSyncWithProgress(assistant, content);
       handleSyncResult(res, content);
@@ -149,6 +159,25 @@ public class CopilotSyncStartup implements ApplicationInitializer {
     } finally {
       progressTimer.cancel();
     }
+  }
+
+  /**
+   * Reads {@link #GRANT_ROLE_ACCESS_PROPERTY}. Any value other than "false" keeps the grant enabled.
+   *
+   * @return false only when the property is set to false
+   */
+  static boolean isRoleAccessGrantEnabled() {
+    String value = OBPropertiesProvider.getInstance()
+        .getOpenbravoProperties()
+        .getProperty(GRANT_ROLE_ACCESS_PROPERTY);
+    return !StringUtils.equalsIgnoreCase(StringUtils.trim(value), "false");
+  }
+
+  void grantClientAdminRoleAccessIfEnabled(JSONObject content) {
+    if (content.optBoolean(SyncAssistant.SKIP_ROLE_ACCESS, false)) {
+      return;
+    }
+    ensureClientAdminRoleAccess(content);
   }
 
   private void ensureClientAdminRoleAccess(JSONObject content) {

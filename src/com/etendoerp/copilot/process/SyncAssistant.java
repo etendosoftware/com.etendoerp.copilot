@@ -81,6 +81,10 @@ import com.etendoerp.webhookevents.data.OpenAPIWebhook;
 public class SyncAssistant extends BaseProcessActionHandler {
   private static final Logger log = LogManager.getLogger(SyncAssistant.class);
   public static final String ERROR = "error";
+  /**
+   * Request flag. When true, the synchronized agents are not granted to the current role.
+   */
+  public static final String SKIP_ROLE_ACCESS = "skipRoleAccess";
 
   @Override
   public JSONObject doExecute(Map<String, Object> parameters, String content) {
@@ -108,18 +112,26 @@ public class SyncAssistant extends BaseProcessActionHandler {
       appList = appList.stream().distinct().collect(Collectors.toList());
 
       // update accesses
+      boolean grantCurrentRole = mustGrantCurrentRoleAccess(request);
       for (CopilotApp app : appList) {
-        ensureCurrentRoleHasAppAccess(app);
+        if (grantCurrentRole) {
+          ensureCurrentRoleHasAppAccess(app);
+        }
         checkWebHookAccess(app);
       }
       // Generate attachment for each file
       generateFilesAttachment(appList);
-      //validates OpenAI API key
-      String openaiApiKey = OpenAIUtils.getOpenaiApiKey();
-      if (openaiApiKey == null) {
-        throw new OBException(OBMessageUtils.messageBD("ETCOP_ApiKeyNotFound"));
+      //validates OpenAI API key, only when an agent of this sync uses OpenAI
+      String openaiApiKey = null;
+      if (requiresOpenAIKey(appList, OBContext.getOBContext().getCurrentClient().getId())) {
+        openaiApiKey = OpenAIUtils.getOpenaiApiKey();
+        if (openaiApiKey == null) {
+          throw new OBException(OBMessageUtils.messageBD("ETCOP_ApiKeyNotFound"));
+        }
+        OpenAIUtils.getModelList(openaiApiKey);
+      } else {
+        log.debug("No agent of this sync uses OpenAI, the OpenAI API key is not validated");
       }
-      OpenAIUtils.getModelList(openaiApiKey);
 
       // Sync knowledge files to each assistant
       result = syncKnowledgeFiles(appList, openaiApiKey);
@@ -236,6 +248,49 @@ public class SyncAssistant extends BaseProcessActionHandler {
       CopilotFile fileToSync = as.getFile();
 
       WeldUtils.getInstanceFromStaticBeanManager(CopilotFileHookManager.class).executeHooks(fileToSync);
+    }
+  }
+
+  static boolean mustGrantCurrentRoleAccess(JSONObject request) {
+    return !request.optBoolean(SKIP_ROLE_ACCESS, false);
+  }
+
+  /**
+   * Tells whether any of the given agents needs an OpenAI API key to be synchronized: an
+   * OpenAI Assistant or LangChain agent, an agent whose effective provider is OpenAI (or cannot be
+   * resolved), or an agent with knowledge base files to sync, whose embeddings use OpenAI.
+   *
+   * @param appList
+   *     The agents to synchronize.
+   * @param clientId
+   *     The client of the current context, used to select the knowledge base files to sync.
+   * @return true if the OpenAI API key must be present and valid.
+   */
+  static boolean requiresOpenAIKey(List<CopilotApp> appList, String clientId) {
+    return appList.stream().anyMatch(app -> requiresOpenAIKey(app, clientId));
+  }
+
+  private static boolean requiresOpenAIKey(CopilotApp app, String clientId) {
+    String appType = app.getAppType();
+    if (StringUtils.equals(appType, CopilotConstants.APP_TYPE_LANGGRAPH)) {
+      return false;
+    }
+    if (!StringUtils.equals(appType, CopilotConstants.APP_TYPE_MULTIMODEL)) {
+      return true;
+    }
+    boolean hasKnowledgeBaseToSync = app.getETCOPAppSourceList().stream()
+        .filter(CopilotConstants::isKbBehaviour)
+        .anyMatch(kbf -> mustUpdateKBF(kbf, clientId));
+    return hasKnowledgeBaseToSync || usesOpenAIProvider(app);
+  }
+
+  private static boolean usesOpenAIProvider(CopilotApp app) {
+    try {
+      String provider = CopilotModelUtils.getModelProviderResult(app).providerStr;
+      return StringUtils.isEmpty(provider)
+          || StringUtils.equalsIgnoreCase(provider, CopilotConstants.PROVIDER_OPENAI);
+    } catch (OBException e) {
+      return true;
     }
   }
 
@@ -454,7 +509,7 @@ public class SyncAssistant extends BaseProcessActionHandler {
     return buildMessage(syncCount, appList.size());
   }
 
-  private boolean mustUpdateKBF(CopilotAppSource kbf, String clientID) {
+  private static boolean mustUpdateKBF(CopilotAppSource kbf, String clientID) {
     //if the kbf client is "0", or equals to current client, must update
     //using stringutils
     return StringUtils.equals(kbf.getClient().getId(), "0") ||
