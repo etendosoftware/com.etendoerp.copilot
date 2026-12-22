@@ -545,8 +545,9 @@ public class RestServiceUtil {
     logIfDebug("Request to Copilot:);");
     logIfDebug(new JSONObject(jsonRequestForCopilot.toString()).toString(2));
 
-    URL url = new URL(String.format("http://%s:%s%s", copilotHost, copilotPort, endpoint));
     try {
+      // Built inside the try: since Java 20 an invalid host fails here, not on openConnection()
+      URL url = URI.create(String.format("http://%s:%s%s", copilotHost, copilotPort, endpoint)).toURL();
       HttpURLConnection connection = (HttpURLConnection) url.openConnection();
       connection.setRequestMethod("POST");
       connection.setRequestProperty("Content-Type", "application/json");
